@@ -433,14 +433,15 @@ function fxMile(n){if(fxBigStreak(n))return;const t=fxTier(n);const m={3:["🔥 
  if(t>=5){setTimeout(()=>{fxRain(240);fxFireworks(10)},1800)}}
 function fxAmbient(n){const t=fxTier(n);if(n>=4)fxFirework(innerWidth*(.15+Math.random()*.7),innerHeight*(.1+Math.random()*.4));
  if(t>=2){fxCannons(10+t*8)}if(t>=3)fxEmbers(80,1200)}
-function fxJudged(q,ok){if(!FXON){FXSTREAK=ok?FXSTREAK+1:0;return}
+let FXREADY=false;addEventListener("load",()=>setTimeout(()=>{FXREADY=true},1200));
+function fxJudged(q,ok){if(!FXREADY)return;if(!FXON){FXSTREAK=ok?FXSTREAK+1:0;return}
  if(ok){fxIgnite(q);if(FXBATCH)return;FXSTREAK++;fxHud();const r=q.getBoundingClientRect();fxConfetti(Math.min(Math.max(r.left+r.width/2,40),innerWidth-40),Math.min(Math.max(r.top+60,60),innerHeight-60),22+Math.min(FXSTREAK*6,140),12+Math.min(FXSTREAK,10),-Math.PI/2,1.6+Math.min(FXSTREAK/10,2));fxAmbient(FXSTREAK);fxMile(FXSTREAK)}
  else{const had=FXSTREAK;if(!FXBATCH){FXSTREAK=0;fxHud()}if(FXBATCH)return;
   try{q.animate([{transform:"translateX(0)"},{transform:"translateX(-14px) rotate(-.8deg)"},{transform:"translateX(12px) rotate(.7deg)"},{transform:"translateX(-9px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:520});
    q.animate([{boxShadow:"0 0 0 0 rgba(220,30,30,0)"},{boxShadow:"0 0 30px 6px rgba(220,30,30,.65)",offset:.25},{boxShadow:"0 0 0 0 rgba(220,30,30,0)"}],{duration:900})}catch(x){}
   const r=q.getBoundingClientRect(),sk=document.createElement("div");sk.textContent="💀";sk.style.cssText="position:fixed;z-index:11;pointer-events:none;font-size:46px;left:"+(r.left+r.width/2-23)+"px;top:"+(Math.min(Math.max(r.top,50),innerHeight-90)+20)+"px";document.body.appendChild(sk);
   try{sk.animate([{opacity:0,transform:"translateY(10px) scale(.4)"},{opacity:1,transform:"translateY(-30px) scale(1.2)",offset:.25},{opacity:0,transform:"translateY(-150px) rotate(18deg) scale(1)"}],{duration:1300,easing:"ease-out"}).onfinish=()=>sk.remove()}catch(x){sk.remove()}
-  if(had>=3){if(!fxBig("grave",String(had))){fxSlam(fxT("💀 SERİ BİTTİ ("+had+")","💀 STREAK LOST ("+had+")"),"",false);fxShake(7,420)}}}}
+  if(had>10&&fxBig("grave",String(had))){}else if(had>=3){{fxSlam(fxT("💀 SERİ BİTTİ ("+had+")","💀 STREAK LOST ("+had+")"),"",false);fxShake(7,420)}}}}
 function fxEnd(n){if(!FXON)return;const d=ST.done[n];if(!d||!d.tot)return;const p=d.ok/d.tot,txt=d.ok+" / "+d.tot;
  const lab=p>=1?fxT("💯 KUSURSUZ","💯 PERFECT"):p>=.9?fxT("🏆 EFSANE","🏆 LEGENDARY"):p>=.7?fxT("🥈 SAĞLAM","🥈 SOLID"):p>=.5?fxT("🙂 İDARE EDER","🙂 NOT BAD"):fxT("💪 TEKRAR ET","💪 TRY AGAIN");
  fxSlam(txt,lab,p>=.9);if(p>=.7){fxCannons(p>=1?200:p>=.9?140:80);fxFlash("rgba(255,215,80,.5)")}if(p>=.9){fxRain(p>=1?220:140);fxFireworks(p>=1?10:4);fxShake(8,500)}
@@ -451,7 +452,7 @@ let FXBIG=null;
 const BR=(a,b)=>a+Math.random()*(b-a),BT=Math.PI*2,bEase=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3),FXMOB=()=>innerWidth<700;
 function fxWrap(s){if(s.length<=22)return[s,""];let m=s.length>>1,b=-1,d=99;for(let i=0;i<s.length;i++)if(s[i]===" "&&Math.abs(i-m)<d){d=Math.abs(i-m);b=i}return b<0?[s,""]:[s.slice(0,b),s.slice(b+1)]}
 function fxQT(n){const a=[...document.querySelectorAll(".q .qt")].map(e=>e.textContent.trim()).filter(s=>s.length>8);const o=[];for(let i=0;i<n;i++){let s=a.length?a[Math.random()*a.length|0]:"IgG ?";if(s.length>44)s=s.slice(0,42)+"…";o.push(fxWrap(s))}return o}
-function fxBigOpen(){const o=document.createElement("div");o.id="fxbig";o.innerHTML='<div class="fxbfl"></div><div class="fxbtx"><i></i><b></b><u></u></div><button type="button" class="fxbskip"></button>';o.querySelector(".fxbskip").textContent=fxT("Geç ✕","Skip ✕");document.body.appendChild(o);const B={el:o,raf:0,clean:null,stopping:false,key:""};FXBIG=B;o.addEventListener("click",fxBigStop);requestAnimationFrame(()=>o.classList.add("on"));return B}
+function fxBigOpen(){const o=document.createElement("div");o.id="fxbig";o.innerHTML='<div class="fxbfl"></div><div class="fxbtx"><i></i><b></b><u></u></div><button type="button" class="fxbskip"></button>';o.querySelector(".fxbskip").textContent=fxT("Geç ✕","Skip ✕");document.body.appendChild(o);const B={el:o,raf:0,clean:null,stopping:false,key:""};FXBIG=B;const ot=performance.now();o.addEventListener("click",()=>{if(performance.now()-ot>700)fxBigStop()});requestAnimationFrame(()=>o.classList.add("on"));return B}
 function fxBigStop(){const B=FXBIG;if(!B||B.stopping)return;B.stopping=true;cancelAnimationFrame(B.raf);B.el.classList.remove("on");setTimeout(()=>{try{B.clean&&B.clean()}catch(e){}B.el.remove();if(FXBIG===B)FXBIG=null},520)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&FXBIG)fxBigStop()});
 function fxBT(B,a,b,c,op,fs){const t=B.el.querySelector(".fxbtx"),k=a+"|"+b+"|"+c+"|"+fs;if(B.key!==k){B.key=k;t.children[0].textContent=a||"";t.children[1].textContent=b||"";t.children[2].textContent=c||"";t.children[1].style.fontSize=fs||"";const u=t.children[2];u.className=b==="MASTER OF"?"g":"";u.style.fontSize=b==="MASTER OF"?fs:""}t.style.opacity=op}
