@@ -983,6 +983,59 @@ function whyBuild(q){const a=q.querySelector(".ans");if(!a)return;a.querySelecto
  a.appendChild(box)}
 setTimeout(function(){try{document.querySelectorAll('.q[data-done="1"]').forEach(whyBuild)}catch(e){}},0);
 (function(){const SL=setLang;setLang=function(l){SL(l);try{document.querySelectorAll('.q[data-done="1"]').forEach(whyBuild)}catch(e){}}})();
+/* Feedback: floating button + form sent via Web3Forms */
+(function(){
+ const KEY="983e6a10-221c-46ca-b3bf-fa31c58801f1";
+ const css=document.createElement("style");css.textContent=
+ '#fbbtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:60;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font:600 13px/1 inherit;font-family:inherit;box-shadow:var(--sh);cursor:pointer}'+
+ '#fbov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;padding:0}#fbov[hidden]{display:none}'+
+ '#fbbox{width:min(520px,100%);background:var(--card);color:var(--ink);border-radius:16px 16px 0 0;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));box-shadow:var(--sh);max-height:90vh;overflow:auto}'+
+ '#fbbox h3{margin:0 0 4px;font-size:17px}#fbbox p{margin:0 0 10px;color:var(--mut);font-size:13px}'+
+ '#fbbox label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}'+
+ '#fbbox textarea,#fbbox input[type=text],#fbbox input[type=email]{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}'+
+ '#fbbox textarea{min-height:110px;resize:vertical}'+
+ '#fbrow{display:flex;gap:8px;margin-top:12px}#fbrow button{flex:1;font:inherit;font-weight:600;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}'+
+ '#fbrow #fbsend{background:var(--acc);color:var(--onacc);border-color:var(--acc)}#fbrow button:disabled{opacity:.6}'+
+ '#fbmsg{margin-top:10px;font-size:13px;min-height:1em}#fbmsg.ok{color:var(--ok)}#fbmsg.no{color:var(--bad)}';
+ document.head.appendChild(css);
+ let lastQ="";
+ document.addEventListener("change",e=>{const q=e.target.closest&&e.target.closest(".q");if(q)lastQ=q.id.slice(1)});
+ document.addEventListener("click",e=>{const q=e.target.closest&&e.target.closest(".q");if(q)lastQ=q.id.slice(1)});
+ const en=()=>{try{return LANG==="en"}catch(e){return false}};
+ const T=(a,b)=>en()?b:a;
+ const btn=document.createElement("button");btn.id="fbbtn";btn.type="button";document.body.appendChild(btn);
+ const ov=document.createElement("div");ov.id="fbov";ov.hidden=true;document.body.appendChild(ov);
+ function lab(){btn.textContent="✉ "+T("Geri bildirim","Feedback")}lab();setTimeout(lab,0);window.addEventListener("load",lab);
+ function open(){
+  ov.innerHTML='<div id="fbbox" role="dialog" aria-modal="true"><h3>'+T("Geri bildirim","Feedback")+'</h3><p>'+T("Hata, yanlış cevap, eksik açıklama ya da öneri yazabilirsin.","Report a mistake, a wrong answer, a missing explanation or a suggestion.")+'</p>'+
+  '<label>'+T("Soru numarası (varsa)","Question number (if any)")+'</label><input type="text" id="fbq" maxlength="40">'+
+  '<label>'+T("Mesajın","Your message")+'</label><textarea id="fbm" maxlength="3000"></textarea>'+
+  '<label>'+T("E-posta (isteğe bağlı, cevap istersen)","Email (optional, if you want a reply)")+'</label><input type="email" id="fbe" maxlength="120">'+
+  '<input type="checkbox" id="fbh" tabindex="-1" autocomplete="off" style="display:none">'+
+  '<div id="fbmsg"></div><div id="fbrow"><button type="button" id="fbx">'+T("Kapat","Close")+'</button><button type="button" id="fbsend">'+T("Gönder","Send")+'</button></div></div>';
+  ov.hidden=false;document.getElementById("fbq").value=lastQ;
+  document.getElementById("fbx").onclick=close;
+  ov.onclick=e=>{if(e.target===ov)close()};
+  document.getElementById("fbsend").onclick=send;
+  setTimeout(()=>document.getElementById("fbm").focus(),50)}
+ function close(){ov.hidden=true;ov.innerHTML=""}
+ async function send(){
+  const m=document.getElementById("fbm").value.trim(),msg=document.getElementById("fbmsg"),s=document.getElementById("fbsend");
+  if(m.length<3){msg.className="no";msg.textContent=T("Önce bir mesaj yaz.","Please write a message first.");return}
+  if(document.getElementById("fbh").checked)return;
+  s.disabled=true;msg.className="";msg.textContent=T("Gönderiliyor…","Sending…");
+  const q=document.getElementById("fbq").value.trim(),em=document.getElementById("fbe").value.trim();
+  const body={access_key:KEY,subject:"Immunity feedback"+(q?" – "+q:""),from_name:"Immunity sitesi",message:m,soru:q||"-",dil:en()?"EN":"TR"};
+  if(em)body.email=em;
+  try{
+   const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)});
+   const j=await r.json();
+   if(j&&j.success){msg.className="ok";msg.textContent=T("Gönderildi, teşekkürler!","Sent, thank you!");document.getElementById("fbm").value="";setTimeout(close,1400)}
+   else throw new Error((j&&j.message)||"err")
+  }catch(e){msg.className="no";msg.textContent=T("Gönderilemedi, biraz sonra tekrar dene.","Could not send, please try again later.");s.disabled=false}}
+ btn.onclick=open;
+ const SL=window.setLang;if(typeof SL==="function"){window.setLang=function(l){SL(l);lab()}}
+})();
 
 const UIT={
 finish:["Sınavı bitir","Finish exam"],
