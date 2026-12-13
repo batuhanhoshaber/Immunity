@@ -1036,6 +1036,53 @@ setTimeout(function(){try{document.querySelectorAll('.q[data-done="1"]').forEach
  btn.onclick=open;
  const SL=window.setLang;if(typeof SL==="function"){window.setLang=function(l){SL(l);lab()}}
 })();
+/* Quick-start guide: header "?" button + one-time auto open for new visitors */
+(function(){
+ const css=document.createElement("style");css.textContent=
+ '#gdov{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}#gdov[hidden]{display:none}'+
+ '#gdbox{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:16px;padding:18px max(18px,env(safe-area-inset-left,0px));box-shadow:var(--sh)}'+
+ '#gdbox h3{margin:0 0 2px;font-size:19px}#gdbox .gs{color:var(--mut);font-size:13px;margin:0 0 10px}'+
+ '#gdbox h4{margin:14px 0 6px;font-size:14px;color:var(--acc)}'+
+ '#gdbox ul{margin:0;padding:0;list-style:none}#gdbox li{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4}#gdbox li:first-child{border-top:0}'+
+ '#gdbox li b{flex:0 0 auto;min-width:118px;max-width:118px}#gdbox li span{min-width:0}'+
+ '#gdbox .gb{width:100%;margin-top:14px;font:inherit;font-weight:700;padding:11px;border-radius:10px;border:0;background:var(--acc);color:var(--onacc);cursor:pointer}'+
+ '#gdbtn{font-weight:800}';
+ document.head.appendChild(css);
+ const en=()=>{try{return LANG==="en"}catch(e){return false}},T=(a,b)=>en()?b:a;
+ const S=[
+ ["Nasıl çalışılır","How to study",[
+  ["1 – 21","1 – 21","Her numara bir sınav (20 soru). Şıkkı seç; sınavda cevaplar \"Bitir\"e basınca açılır.","Each number is one exam (20 questions). Pick an option; in an exam the answers open when you press Finish."],
+  ["Tüm sorular","All questions","420 sorunun hepsi tek listede. Şıkka basınca cevap hemen çıkar. Arama ve durum filtresi (doğru, yanlış, işaretli…) var.","All 420 questions in one list. The answer shows as soon as you pick. It has search and a status filter."],
+  ["Cevaptan sonra","After answering","Her şıkkın altında \"neden doğru / neden değil\" yazar. Seçtiğin şık yanlışsa kırmızı görünür.","Under every option you see why it is right or wrong. Your pick is red if it was wrong."],
+  ["📖 Kitapta aç","📖 Open in the book","Sorunun konusunu kitapta açar. Sarı alan ilgili paragraf, turuncu kutu cevabın geçtiği kısımdır.","Opens the topic in the book. Yellow marks the paragraph, the orange box marks where the answer is."]]],
+ ["Sekmeler","Tabs",[
+  ["⚑ İşaretli","⚑ Flagged","Sorudaki ⚑ ile işaretlediklerin burada toplanır; sonra tekrar çalış.","Questions you flag with ⚑ collect here for later review."],
+  ["Modüller","Modules","Konuya göre sorular (ör. kompleman, MHC). Belirli bir konuyu çalışmak için.","Questions by topic (e.g. complement, MHC), for studying one subject."],
+  ["Yanlışlarım","My mistakes","Yanlış yaptığın sorular otomatik birikir. Buradan sadece onlardan test çözebilirsin; doğru yapınca listeden çıkar.","Questions you got wrong are collected automatically. Take a test from just those; they leave the list once you get them right."],
+  ["Analiz","Analysis","Sınav sonuçların ve genel ilerlemen.","Your exam results and overall progress."],
+  ["Konu anlatımı, Sayılı ezberler, Küçük detaylar","Topic notes, Key numbers, Small details","Sınav öncesi hızlı tekrar için kısa özetler.","Short summaries for quick revision before the exam."]]],
+ ["Üst düğmeler","Top buttons",[
+  ["Sınavlar / Vakalar","Exams / Cases","Sınavlar soru bankasıdır; Vakalar (Exercise) vaka çalışmalarıdır.","Exams is the question bank; Cases (Exercise) are the case worksheets."],
+  ["📖 Kitap","📖 Book","Tüm konuları tabloları ve notlarıyla içeren kitabı (PDF) açar.","Opens the book (PDF) with all topics, tables and notes."],
+  ["🎮 Simülasyon","🎮 Simulation","Bağışıklık sistemini oyunla öğrenmek için simülasyon.","A simulation to learn the immune system by playing."],
+  ["🔥 / 🔊","🔥 / 🔊","Doğru cevapta çıkan animasyonları ve sesi açar/kapatır.","Turns the animations and sounds on correct answers on or off."],
+  ["TR / EN","TR / EN","Arayüz ve soru dilini değiştirir.","Switches the interface and question language."],
+  ["✉ Geri bildirim","✉ Feedback","Hata ya da önerini bana gönder (sağ altta).","Send a mistake report or a suggestion (bottom right)."]]]];
+ const btn=document.createElement("button");btn.type="button";btn.id="gdbtn";btn.className="hbtn fxb";btn.textContent="?";
+ const ctl=document.querySelector(".ctl");if(ctl)ctl.insertBefore(btn,ctl.querySelector(".lsw")||null);
+ const ov=document.createElement("div");ov.id="gdov";ov.hidden=true;document.body.appendChild(ov);
+ function lab(){btn.title=btn.ariaLabel=T("Nasıl kullanılır?","How to use")}lab();setTimeout(lab,0);addEventListener("load",lab);
+ function open(){
+  const e=en();let h='<div id="gdbox" role="dialog" aria-modal="true"><h3>'+T("Nasıl kullanılır?","How to use this site")+'</h3><p class="gs">'+T("Kısa rehber","Quick guide")+'</p>';
+  S.forEach(s=>{h+='<h4>'+(e?s[1]:s[0])+'</h4><ul>';s[2].forEach(r=>{h+='<li><b>'+(e?r[1]:r[0])+'</b><span>'+(e?r[3]:r[2])+'</span></li>'});h+='</ul>'});
+  h+='<button type="button" class="gb" id="gdx">'+T("Anladım","Got it")+'</button></div>';
+  ov.innerHTML=h;ov.hidden=false;
+  document.getElementById("gdx").onclick=close;ov.onclick=ev=>{if(ev.target===ov)close()}}
+ function close(){ov.hidden=true;ov.innerHTML="";try{localStorage.setItem("imm_guide","1")}catch(e){}}
+ btn.onclick=open;
+ setTimeout(()=>{try{if(!localStorage.getItem("imm_guide"))open()}catch(e){}},900);
+ const SL=window.setLang;if(typeof SL==="function"){window.setLang=function(l){SL(l);lab();if(!ov.hidden)open()}}
+})();
 
 const UIT={
 finish:["Sınavı bitir","Finish exam"],
