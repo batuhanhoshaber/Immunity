@@ -1109,4 +1109,4 @@ function refreshDyn(){bookLabels();document.querySelectorAll(".exam-body").forEa
 function setLang(l){LANG=(l==="en")?"en":"tr";try{localStorage.setItem("imm_lang",LANG)}catch(e){}applyLang()}
 /* init */
 (function(){addBook();document.querySelectorAll(".q").forEach(q=>{const s=ST.ans[q.id];if(s===undefined)return;q.querySelectorAll("input").forEach((i,k)=>{i.checked=s.includes(L[k])});const b=q.closest(".exam-body");if(q.closest(".allbody")||(b&&ST.done[b.dataset.exam]))judge(q)});document.querySelectorAll(".exam-body").forEach(b=>{if(ST.done[b.dataset.exam]){const f=document.getElementById("fb"+b.dataset.exam);if(f)f.hidden=true}});let w="1";try{w=sessionStorage.getItem("immw")||"1"}catch(e){}showW(w);if(typeof wrInit==="function")wrInit();applyLang()})();
-</script></body></html>
+</script><script data-goatcounter="https://immunity.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>
