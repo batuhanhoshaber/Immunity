@@ -568,7 +568,7 @@ button.cxsend{background:linear-gradient(135deg,#7c5cff,#22d3ee);color:#fff;bord
 .lcl{font-weight:800;font-size:13px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);width:100%}.rdy{font-size:11px;font-weight:800;padding:4px 12px;border-radius:99px;background:rgba(34,197,94,.2);color:#22c55e}.rdy.w{background:rgba(245,158,11,.2);color:#f59e0b}
 .lmid{text-align:center}.lvs{width:90px;height:90px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:30px;font-weight:900;background:radial-gradient(circle,rgba(124,92,255,.5),rgba(34,211,238,.15));box-shadow:0 0 30px rgba(124,92,255,.6)}.lst{font-size:13px;opacity:.85}
 .lcnt{font-size:120px;font-weight:900;text-align:center;padding:60px 0;color:var(--acc)}.dtm{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}.cxl{display:flex;gap:8px;align-items:center}
-@media(min-width:1100px){section.q.cxa,section.aiq.cxa{display:grid!important;grid-template-columns:minmax(0,1fr) 230px;column-gap:18px;align-items:start}section.q.cxa>*,section.aiq.cxa>*{grid-column:1}section.q.cxa>.cx,section.aiq.cxa>.cx{display:contents!important}section.q.cxa>.cx>*,section.aiq.cxa>.cx>*{grid-column:1}section.q.cxa>.cx>.cxs,section.aiq.cxa>.cx>.cxs{grid-column:2;grid-row:3 / span 3;margin:0;padding:12px;font-size:12.5px;align-self:start}}
+@media(min-width:1400px){section.q.cxa,section.aiq.cxa{position:relative;overflow:visible!important}section.q.cxa>.cx>.cxs,section.aiq.cxa>.cx>.cxs{position:absolute;left:calc(100% + 14px);top:56px;width:230px;margin:0;padding:12px;font-size:12.5px;box-sizing:border-box;z-index:2}}
 .dsc .tr{cursor:default}.dsc .me{background:rgba(124,92,255,.15)}
 
 #acm{position:fixed;inset:0;z-index:99999;background:rgba(5,8,30,.74);display:grid;place-items:center;padding:16px}
@@ -2824,6 +2824,25 @@ var ul=mk("div","hls");L.forEach(function(r,i){var d=mk("div","hli");var im=docu
 var tp=mk("div","hnt");tp.appendChild(mk("b",null,"💡 "+T("Hızlı ipuçları:","Quick tips:")));var tl=mk("div","htl");[T("⚑ ile soruyu işaretle","Use ⚑ to flag a question"),T("↺ ile tekrar çöz","Use ↺ to retry"),T("🔔 ile bildirimlerini gör","Use 🔔 for notifications"),T("Profil fotoğrafına basıp profiline git","Tap your profile picture to open your profile")].forEach(function(s){tl.appendChild(mk("span",null,s))});tp.appendChild(tl);b.appendChild(tp);
 o.appendChild(b);o.addEventListener("mousedown",function(e){if(e.target===o)o.remove()});document.body.appendChild(o)}
 window.cxHelp=cxHelp;
+/* ---- "continue where you left off" button in the All-questions view */
+(function(){var KEY="imm_last_q",b=null;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
+function en(){return typeof LANG!=="undefined"&&LANG==="en"}
+function allbody(){return document.querySelector(".allbody")}
+function find(id){var a=allbody();if(!a||!id)return null;var r=null;a.querySelectorAll(".q").forEach(function(q){if(q.id===id)r=q});return r}
+function lastId(){var id=ls(KEY);if(id&&find(id))return id;try{var ks=Object.keys(ST.ans||{});for(var i=ks.length-1;i>=0;i--)if(find(ks[i]))return ks[i]}catch(e){}return null}
+document.addEventListener("change",function(e){var q=e.target.closest&&e.target.closest(".allbody .q");if(q&&q.id)ls(KEY,q.id)},true);
+document.addEventListener("click",function(e){var q=e.target.closest&&e.target.closest(".allbody .q .opts");if(q){var s=q.closest(".q");if(s&&s.id)ls(KEY,s.id)}},true);
+function go(){var id=lastId(),q=find(id);if(!q)return;
+if(q.hidden||q.offsetParent===null){["allmod","allst","allq","allpt"].forEach(function(i){var x=document.getElementById(i);if(x)x.value=""});try{filterAll()}catch(e){}}
+q.scrollIntoView({block:"center",behavior:"smooth"});q.classList.add("lastq");setTimeout(function(){q.classList.remove("lastq")},2200)}
+function upd(){var a=allbody(),vis=a&&a.offsetParent!==null,id=vis?lastId():null,q=id?find(id):null;
+if(!q){if(b)b.style.display="none";return}
+if(!b){b=document.createElement("button");b.type="button";b.id="lastqb";b.setAttribute("data-dyn","");b.onclick=go;document.body.appendChild(b)}
+var n=[].indexOf.call(allbody().querySelectorAll(".q"),q)+1;var t=(en()?"Continue · Q ":"Kaldığın yer · Soru ")+n;
+if(b.textContent!==t)b.textContent="↪ "+t;b.style.display="block"}
+var st=document.createElement("style");st.textContent="#lastqb{position:fixed;right:18px;bottom:96px;z-index:60;padding:10px 16px;border-radius:999px;border:1px solid rgba(160,140,255,.55);background:linear-gradient(135deg,#6d4cff,#3aa0ff);color:#fff;font:700 13px/1 inherit;font-family:inherit;box-shadow:0 8px 22px rgba(60,40,200,.45);cursor:pointer}#lastqb:hover{filter:brightness(1.1)}@media(max-width:800px){#lastqb{bottom:150px;right:12px;font-size:12px;padding:9px 13px}}.q.lastq{outline:2px solid #3aa0ff;outline-offset:3px;transition:outline-color .4s}";document.head.appendChild(st);
+setInterval(upd,700)})();
 /* ---- glossary-split text nodes must be merged before a language switch, or they stay in the old language */
 (function(){var REV=null;function rev(){if(!REV){REV={};for(var k in EN)if(!REV[EN[k]])REV[EN[k]]=k}return REV}
 var SEL=".qt,.ot,.ans > p,.wyt,.wyr";
