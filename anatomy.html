@@ -1711,7 +1711,7 @@ html:not([data-theme="light"]) section.q.fl3 .bkrow{transform:translateZ(14px)}
 <h3>3D atlas: every topic of the book</h3>
 <p class="z3s">Pick a chapter and a topic: the structures of that topic light up orange in a real 3D model. Drag to rotate, scroll or pinch to zoom, and tap any structure to see what it is and where it is in the book. The body is a standard adult male reference; the female reproductive topics use a separate female pelvis model.</p>
 <div class="z3ch" id="atch"></div>
-<div class="z3row"><button type="button" id="atprev">‹</button><select id="attopic"></select><button type="button" id="atnext">›</button><button type="button" id="atquiz">🎯 Quiz</button><button type="button" id="atquiz2">⌨ Name it</button><button type="button" id="atquiz3">📝 Exam Qs</button><button type="button" id="atar">🥽 Enter AR</button><button type="button" id="atvr">🏥 Enter VR</button></div>
+<div class="z3row"><button type="button" id="atprev">‹</button><select id="attopic"></select><button type="button" id="atnext">›</button><button type="button" id="atquiz">🎯 Quiz</button><button type="button" id="atquiz2">⌨ Name it</button><button type="button" id="atquiz3">📝 Exam Qs</button><button type="button" id="atar">🥽 Enter AR</button><button type="button" id="atvr">🏥 Enter VR</button><button type="button" id="attitan">🗻 Titan scale (VR)</button></div>
 <div class="z3v"><canvas id="atcv" height="520"></canvas><div class="z3top"><span id="attop"></span><span id="atsel"></span></div><div class="z3msg" id="atmsg">Pick a topic above</div></div>
 <div class="z3ly"><label><input type="checkbox" id="atctx" checked> Show the rest of the chapter faintly</label><label><input type="checkbox" id="atfr" checked> Show skeleton for orientation</label><label><input type="checkbox" id="atfade" checked> Fade the rest of the chapter</label><label>Skeleton opacity <input type="range" id="atfo" min="0" max="70" value="12" style="width:110px"></label><button type="button" id="atreset" style="border:1.5px solid rgba(139,150,255,.35);background:transparent;color:inherit;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer">Reset view</button></div>
 <div class="z3bx" id="atq" hidden></div>
@@ -3087,7 +3087,7 @@ function boot(){
  $('attopic').onchange=function(){setItem(this.value)};
  $('atquiz').onclick=function(){QZ.type='mc';qzStart()};$('atquiz2').onclick=function(){QZ.type='type';qzStart()};$('atquiz3').onclick=function(){QZ.type='exam';qzStart()};$('atprev').onclick=function(){step(-1)};$('atnext').onclick=function(){step(1)};
  setChapter(CHS[0].id,true);
- loadThree(function(){initGL();$('atar').onclick=function(){arToggle(false)};$('atvr').onclick=function(){arToggle(true)};setItem(CHS[0].items[0])})}
+ loadThree(function(){initGL();$('atar').onclick=function(){arToggle(false)};$('atvr').onclick=function(){arToggle(true,'room')};$('attitan').onclick=function(){arToggle(true,'titan')};setItem(CHS[0].items[0])})}
 function loadThree(cb){if(window.THREE){T=THREE;return cb()}var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
  s.onload=function(){T=window.THREE;T?cb():msg('3D engine unavailable.')};s.onerror=function(){msg('3D engine could not be loaded (check your connection).')};document.head.appendChild(s)}
 function chap(id){return CHS.filter(function(c){return c.id===id})[0]}
@@ -3233,13 +3233,13 @@ function qzType(t,n,pid){var h='<div class="z3qh"><span>Type the name of the glo
 // ---- AR (WebXR passthrough, e.g. Meta Quest) ----
 var AR={on:false,k:1,rot:0,P:null,q:null,sq:[false,false],b1:null,b2:null,sig:'',regs:[],sess:null,pan:null,cv:null,c2:null,tex:null,ctl:[],clk:null};
 var rcs,rmt,YA;
-function arToggle(vr){if(AR.on){AR.sess.end();return}AR.vr=!!vr;var XM=vr?"immersive-vr":"immersive-ar";
+function arToggle(vr,mode){if(AR.on){AR.sess.end();return}AR.vr=!!vr;AR.mode=mode||'room';var XM=vr?"immersive-vr":"immersive-ar";
  if(!navigator.xr){msg('AR needs a WebXR browser. Open this page in the Meta Quest Browser (HTTPS).');return}
  navigator.xr.isSessionSupported(XM).then(function(ok){if(!ok){msg('This device/browser does not support immersive AR. Use the Meta Quest Browser.');return}
   return navigator.xr.requestSession(XM,{optionalFeatures:['local-floor']}).then(arBegin)}).catch(function(e){msg('Could not start AR: '+(e&&e.message||e))})}
 function arBuild(){if(AR.pan)return;rcs=new T.Raycaster();rmt=new T.Matrix4();YA=new T.Vector3(0,1,0);var c=document.createElement('canvas');c.width=1024;c.height=720;AR.cv=c;AR.c2=c.getContext('2d');AR.tex=new T.CanvasTexture(c);
  AR.pan=new T.Mesh(new T.PlaneGeometry(.64,.45),new T.MeshBasicMaterial({map:AR.tex,transparent:true,depthTest:false}));AR.pan.renderOrder=99;AR.pan.position.set(.38,1.2,-.8);AR.pan.rotation.y=-.35;R.sc.add(AR.pan);
- for(var i=0;i<2;i++){var k=rd.xr.getController(i),ln=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0,0,0),new T.Vector3(0,0,-1.5)]),new T.LineBasicMaterial({color:0x22d3ee}));k.add(ln);k.userData.ln=ln;k.userData.i=i;k.addEventListener('selectstart',arSelect);k.addEventListener('squeezestart',function(){AR.sq[this.userData.i]=true;arBase()});k.addEventListener('squeezeend',function(){AR.sq[this.userData.i]=false;arBase()});R.sc.add(k);AR.ctl.push(k)}}
+ for(var i=0;i<2;i++){var k=rd.xr.getController(i),ln=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0,0,0),new T.Vector3(0,0,-1.5)]),new T.LineBasicMaterial({color:0x22d3ee}));k.add(ln);k.userData.ln=ln;k.userData.i=i;k.addEventListener('selectstart',arSelect);k.addEventListener('selectend',arRelease);k.addEventListener('squeezestart',function(){AR.sq[this.userData.i]=true;arBase()});k.addEventListener('squeezeend',function(){AR.sq[this.userData.i]=false;arBase()});R.sc.add(k);AR.ctl.push(k)}}
 // ---- VR: operating room (WebXR immersive-vr, e.g. Meta Quest) ----
 function vrBuild(){if(AR.room)return AR.room;var g=new T.Group(),ST=function(c,r,m,e){var o={color:c,roughness:r==null?.7:r,metalness:m||0};if(e){o.emissive=e;o.emissiveIntensity=1.1}return new T.MeshStandardMaterial(o)};
  function box(w,h,d,x,y,z,mt,ry){var m=new T.Mesh(new T.BoxGeometry(w,h,d),mt);m.position.set(x,y,z);if(ry)m.rotation.y=ry;g.add(m);return m}
@@ -3259,26 +3259,156 @@ function vrBuild(){if(AR.room)return AR.room;var g=new T.Group(),ST=function(c,r
  box(.5,1.15,.4,1.55,.6,-1.9,ST(0x54606a,.5,.4),-.4);box(.72,.5,.05,1.55,1.5,-1.72,ST(0x1b2228,.4),-.4);
  var ec=cvs(512,320),eg=ec.getContext('2d'),et=new T.CanvasTexture(ec);var sm=new T.Mesh(new T.PlaneGeometry(.66,.41),new T.MeshBasicMaterial({map:et}));sm.position.set(1.52,1.5,-1.69);sm.rotation.y=-.4;g.add(sm);
  box(.9,.04,.55,-1.35,.95,-1.3,mt);cyl(.025,.025,.93,-1.7,.47,-1.5,mt);cyl(.025,.025,.93,-1.0,.47,-1.5,mt);cyl(.025,.025,.93,-1.7,.47,-1.1,mt);cyl(.025,.025,.93,-1.0,.47,-1.1,mt);
- box(.14,.03,.4,-1.5,.985,-1.3,ST(0xe5e7eb,.2,.9));box(.12,.03,.3,-1.3,.985,-1.25,ST(0xe5e7eb,.2,.9));box(.2,.05,.2,-1.1,.99,-1.35,ST(0x2f8f6b,.8));
+ box(.2,.012,.14,-1.35,.962,-1.3,ST(0x2f8f6b,.8));
+ AR.items=[];var sil=ST(0xdfe6ea,.25,.9),drk=ST(0x38424a,.4,.6),red=ST(0xc0392b,.5),blu=ST(0x9bd0e8,.2,0,0x0c3a52);
+ function it(nm,x,z,mk){var q=new T.Group();q.userData={item:1,h:.012,home:[x,.985,z,0]};mk(q);q.position.set(x,.985,z);g.add(q);AR.items.push(q)}
+ function pb(q,w,h,d,x,y,z,m,rx,ry,rz){var b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.rotation.set(rx||0,ry||0,rz||0);q.add(b)}
+ function pc(q,r,l,x,y,z,m){var c=new T.Mesh(new T.CylinderGeometry(r,r,l,16),m);c.rotation.x=Math.PI/2;c.position.set(x,y,z);q.add(c)}
+ it('scalpel',-1.62,-1.3,function(q){pb(q,.014,.012,.13,0,0,.03,sil);pb(q,.004,.012,.045,0,0,-.055,drk)});
+ it('forceps',-1.5,-1.3,function(q){pb(q,.008,.004,.17,-.007,0,0,sil,0,.04,0);pb(q,.008,.004,.17,.007,0,0,sil,0,-.04,0)});
+ it('scissors',-1.37,-1.3,function(q){pb(q,.008,.004,.1,0,0,-.03,sil,0,.1,0);pb(q,.008,.004,.1,0,0,-.03,sil,0,-.1,0);pc(q,.014,.008,-.012,0,.06,red);pc(q,.014,.008,.012,0,.06,red)});
+ it('syringe',-1.24,-1.3,function(q){pc(q,.009,.1,0,0,0,blu);pc(q,.0025,.045,0,0,.07,sil);pc(q,.0012,.04,0,0,-.07,sil);pb(q,.03,.004,.004,0,0,.095,sil)});
+ it('clamp',-1.11,-1.3,function(q){pb(q,.008,.004,.14,-.006,0,-.01,sil,0,.05,0);pb(q,.008,.004,.14,.006,0,-.01,sil,0,-.05,0);pc(q,.013,.007,-.012,0,.07,drk);pc(q,.013,.007,.012,0,.07,drk)});
  box(2.2,.9,.55,-1.8,.45,-4.4,ST(0xe9eef1,.5));box(2.2,.8,.35,-1.8,1.95,-4.5,ST(0xe9eef1,.5));box(1.0,2.1,.06,1.8,1.05,-4.66,ST(0x5b7f95,.6));box(.4,.5,.07,1.8,1.55,-4.65,ST(0xbfe3ef,.2));
  var sc2=cvs(512,128),sg=sc2.getContext('2d');sg.fillStyle='#0f766e';sg.fillRect(0,0,512,128);sg.fillStyle='#fff';sg.font='700 54px sans-serif';sg.textAlign='center';sg.textBaseline='middle';sg.fillText('OPERATING ROOM',256,66);
  var sp=new T.Mesh(new T.PlaneGeometry(1.4,.35),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc2)}));sp.position.set(-1.4,2.45,-4.66);g.add(sp);
- AR.room=g;AR.ecg={g:eg,t:et,c:ec,n:0};return g}
-function vrTick(){var E=AR.ecg;if(!E)return;var now=performance.now();if(now-E.n<66)return;E.n=now;var g=E.g,w=512,h=320;g.fillStyle='#02130d';g.fillRect(0,0,w,h);g.strokeStyle='rgba(34,197,94,.15)';g.lineWidth=1;for(var x=0;x<w;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(var y=0;y<h;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+ AR.room=g;AR.items0=AR.items;AR.ecg={g:eg,t:et,c:ec,n:0};return g}
+function vrGrab(c){if(!AR.items||c.userData.held)return;rmt.identity().extractRotation(c.matrixWorld);var o=new T.Vector3().setFromMatrixPosition(c.matrixWorld),d=new T.Vector3(0,0,-1).applyMatrix4(rmt),best=null,bd=.12,p=new T.Vector3();
+ AR.items.forEach(function(it){if(it.userData.held)return;it.getWorldPosition(p);var v=p.clone().sub(o),t=v.dot(d);if(t<.02||t>3.5)return;var dd=v.sub(d.clone().multiplyScalar(t)).length();if(dd<bd){bd=dd;best=it}});
+ if(!best){vrGuideHit(o,d);return}c.add(best);best.position.set(0,0,-.1);best.rotation.set(0,0,0);best.userData.held=c;best.userData.fall=0;c.userData.held=best;vrEv('grab');
+ try{var gp=c.userData.gp;if(gp&&gp.hapticActuators&&gp.hapticActuators[0])gp.hapticActuators[0].pulse(.5,40)}catch(x){}}
+function arRelease(e){var c=e.target,it=c.userData.held;if(!it)return;R.sc.attach(it);it.userData.held=null;c.userData.held=null;it.userData.vy=0;it.userData.fall=1;vrEv('release')}
+function vrEcgTick(){var E=AR.ecg;if(!E)return;var now=performance.now();if(now-E.n<66)return;E.n=now;var g=E.g,w=512,h=320;g.fillStyle='#02130d';g.fillRect(0,0,w,h);g.strokeStyle='rgba(34,197,94,.15)';g.lineWidth=1;for(var x=0;x<w;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(var y=0;y<h;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
  g.strokeStyle='#4ade80';g.lineWidth=3;g.beginPath();var t0=now/1000*1.2;for(var x2=0;x2<w;x2+=3){var ph=((t0-x2/w*2.4)%1+1)%1,v=0;if(ph<.1)v=.12*Math.sin(ph/.1*Math.PI);else if(ph>.16&&ph<.2)v=-.1;else if(ph>=.2&&ph<.25)v=1-Math.abs(ph-.225)/.025*1;else if(ph>=.25&&ph<.29)v=-.18;else if(ph>.4&&ph<.55)v=.22*Math.sin((ph-.4)/.15*Math.PI);var yy=170-v*110;x2?g.lineTo(x2,yy):g.moveTo(x2,yy)}g.stroke();
  g.fillStyle='#4ade80';g.font='700 34px sans-serif';g.fillText('HR 72',20,44);g.fillStyle='#22d3ee';g.fillText('SpO2 98%',330,44);g.fillStyle='#fbbf24';g.font='600 26px sans-serif';g.fillText('BP 118/76',20,300);E.t.needsUpdate=true}
-function vrOn(){var r=vrBuild();R.sc.add(r);R.sc.background=new T.Color(0x0b1220);AR.P=new T.Vector3(0,1.5,-1.3);AR.k=.7}
-function vrOff(){if(AR.room&&AR.room.parent)AR.room.parent.remove(AR.room);if(R&&R.sc)R.sc.background=null}
+// ---- VR2: real operating room (GLB), walking, guide, Titan scale ----
+var VRC=[[.30,2.21,-.21,.48],[2.47,3.33,.33,1.26],[3.34,3.61,.51,1.63],[.55,1.48,-1.95,-1.09],[.39,1.15,1.38,1.90],[1.71,2.21,-1.86,-1.04],[2.24,2.74,-1.86,-1.04],[-1.48,-.89,-1.10,-.45],[-3.48,-1.63,-1.12,-.61]];
+var VRS=[[.30,2.21,-.21,.48,.96],[1.71,2.21,-1.86,-1.04,1.12],[2.24,2.74,-1.86,-1.04,1.12],[.39,1.15,1.38,1.90,.93]];
+var VSP=[1.25,1.0],vrDT=.016,vrT0=0;
+function vrLib(cb){if(T.GLTFLoader)return cb(true);var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';s.onload=function(){cb(!!T.GLTFLoader)};s.onerror=function(){cb(false)};document.head.appendChild(s)}
+function vrGet(n,cb){AR.as=AR.as||{};if(AR.as[n])return cb(AR.as[n]);vrLib(function(ok){if(!ok)return cb(null);new T.GLTFLoader().load('or3d/'+n+'.glb',function(g){AR.as[n]=g;cb(g)},null,function(){cb(null)})})}
+function vrReset(){(AR.items||[]).forEach(function(q){var h=q.userData.home;if(q.userData.held){q.userData.held.userData.held=null;q.userData.held=null}var par=q.userData.par||AR.room;if(par)par.add(q);q.position.set(h[0],h[1],h[2]);q.rotation.set(0,0,0);q.userData.fall=0})}
+function vrSurf(x,z,y){if(AR.orOn){var rx=x-AR.or.position.x,rz=z-AR.or.position.z,b=0;VRS.forEach(function(s){if(rx>=s[0]&&rx<=s[1]&&rz>=s[2]&&rz<=s[3]&&s[4]>b&&y>=s[4]-.03)b=s[4]});return b}
+ if(Math.abs(x)<.31&&Math.abs(z+1.3)<.95)return .945;if(x>-1.8&&x<-.9&&z>-1.55&&z<-1.05)return .97;return 0}
+function vrPhys(){var n=performance.now(),dt=Math.min(.05,(n-vrT0)/1000||.016);vrT0=n;vrDT=dt;if(!AR.items)return;AR.items.forEach(function(it){var u=it.userData;if(!u.fall||u.held)return;u.vy-=9.8*dt;var py=it.position.y;it.position.y+=u.vy*dt;var f=vrSurf(it.position.x,it.position.z,py)+u.h;if(it.position.y<=f){it.position.y=f;u.vy=0;u.fall=0;it.rotation.x=0;it.rotation.z=0}})}
+function vrBlocked(x,z){if(x<-3.2||x>3.25||z<-1.85||z>1.9)return true;for(var i=0;i<VRC.length;i++){var c=VRC[i];if(x>c[0]-.28&&x<c[1]+.28&&z>c[2]-.28&&z<c[3]+.28)return true}return false}
+function vrApplyOff(){try{if(AR.base&&window.XRRigidTransform)rd.xr.setReferenceSpace(AR.base.getOffsetReferenceSpace(new XRRigidTransform({x:-AR.off.x,y:0,z:-AR.off.z,w:1})))}catch(e){}}
+function vrWalk(ax,ay,sp,dt){ax=Math.abs(ax)<.15?0:ax;ay=Math.abs(ay)<.15?0:ay;if(!ax&&!ay)return;
+ var f=new T.Vector3();cam.getWorldDirection(f);f.y=0;if(f.lengthSq()<1e-4)f.set(0,0,-1);f.normalize();var r=new T.Vector3(-f.z,0,f.x),ti=AR.mode==='titan';
+ var mv=f.multiplyScalar(-ay).add(r.multiplyScalar(ax)).multiplyScalar((ti?(sp?60:8):1.7)*dt);
+ if(ti)AR.off.add(mv);else{var nx=AR.off.x+mv.x,nz=AR.off.z+mv.z;if(!vrBlocked(VSP[0]+nx,VSP[1]+AR.off.z))AR.off.x=nx;if(!vrBlocked(VSP[0]+AR.off.x,VSP[1]+nz))AR.off.z=nz}
+ AR.walked+=mv.length();vrApplyOff();if(AR.walked>2)vrEv('walk')}
+function vrNorm(){if(AR.sc0)return true;var g=R.mg;if(!g||!g.children.length)return false;var sv=[g.position.clone(),g.quaternion.clone(),g.scale.clone()];g.position.set(0,0,0);g.quaternion.identity();g.scale.setScalar(1);g.updateMatrixWorld(true);var b=new T.Box3().setFromObject(g);g.position.copy(sv[0]);g.quaternion.copy(sv[1]);g.scale.copy(sv[2]);g.updateMatrixWorld(true);if(b.isEmpty())return false;var z=b.getSize(new T.Vector3());if(z.y<.05)return false;AR.sc0=1.74/z.y;AR.c0=b.getCenter(new T.Vector3());AR.h0=AR.c0.y-b.min.y;AR.dx0=z.x;AR.dz0=z.z;return true}
+// side panels (patient controls, shortcuts)
+function vrQ(ax,a){return new T.Quaternion().setFromAxisAngle(ax,a)}
+function vrPose(n){var po={supine:[-Math.PI/2,-Math.PI/2,0,'YXZ','Lying on back',1.12],prone:[Math.PI/2,Math.PI/2,0,'YXZ','Face down',1.12],sideL:[0,0,-Math.PI/2,'XYZ','On the left side',1.18],sideR:[Math.PI,0,Math.PI/2,'XYZ','On the right side',1.18],stand:[0,0,0,'XYZ','Standing',0]}[n];if(!po||!AR.or)return;
+ AR.pose=n;AR.stand=(n==='stand');AR.q=new T.Quaternion().setFromEuler(new T.Euler(po[0],po[1],po[2],po[3]));AR.poseName=po[4];
+ var rx=AR.stand?-.45:1.25,rz=.135;AR.P=new T.Vector3(AR.or.position.x+rx,po[5],AR.or.position.z+rz);vrPanDirty()}
+function vrPanDirty(){(AR.pp||[]).forEach(function(P){P.dirty=1})}
+function vrPanDraw(P){var g=P.g,i,R2=P.regs=[];g.clearRect(0,0,512,720);g.fillStyle='rgba(10,13,40,.93)';g.beginPath();g.moveTo(34,4);g.arcTo(508,4,508,716,30);g.arcTo(508,716,4,716,30);g.arcTo(4,716,4,4,30);g.arcTo(4,4,508,4,30);g.fill();g.lineWidth=4;g.strokeStyle='#22d3ee';g.stroke();
+ g.fillStyle='#e0f2fe';g.font='700 34px sans-serif';g.textAlign='left';g.fillText(P.title,28,58);if(P.sub){g.fillStyle='#94a3b8';g.font='600 24px sans-serif';g.fillText(P.sub(),28,92)}
+ var y=112,col=0;P.btns.forEach(function(b,k){var w=b.half?218:456,x=28+(b.half&&col?238:0),h=b.h||68;if(!b.half&&col){col=0;y+=h+12}
+  var hv=(k===P.hv),r={x:x,y:y,w:w,h:h,a:b.a};R2.push(r);g.beginPath();var rr=18;g.moveTo(x+rr,y);g.arcTo(x+w,y,x+w,y+h,rr);g.arcTo(x+w,y+h,x,y+h,rr);g.arcTo(x,y+h,x,y,rr);g.arcTo(x,y,x+w,y,rr);g.closePath();
+  g.fillStyle=hv?'#323b8a':(b.col||'#1b2150');g.fill();g.lineWidth=3;g.strokeStyle=hv?'#22d3ee':(b.bd||'rgba(139,150,255,.5)');g.stroke();
+  g.fillStyle='#f1f5f9';g.font='600 '+(b.half?25:28)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(b.l,x+w/2,y+h/2+2);g.textAlign='left';g.textBaseline='alphabetic';
+  if(b.half){if(col){col=0;y+=h+12}else col=1}else y+=h+12});
+ P.t.needsUpdate=true;P.dirty=0}
+function vrPanHover(){AR.pp.forEach(function(P,pi){var hv=-1;AR.ctl.forEach(function(c){var u=c.userData.hp;if(u&&u.p===pi&&u.i>=0)hv=u.i});if(hv!==P.hv){P.hv=hv;P.dirty=1}if(P.dirty)vrPanDraw(P)})}
+function vrPanMk(title,sub,btns,pos,show){var c=document.createElement('canvas');c.width=512;c.height=720;var t=new T.CanvasTexture(c),m=new T.Mesh(new T.PlaneGeometry(.32,.45),new T.MeshBasicMaterial({map:t,transparent:true,depthTest:false}));m.renderOrder=97;
+ var P={m:m,c:c,g:c.getContext('2d'),t:t,title:title,sub:sub,btns:btns,hv:-1,regs:[],pos:pos,dirty:1};m.rotation.y=Math.atan2(-pos[0],-pos[2]);return P}
+function vrPanels(){if(AR.pp)return;
+ var turn=function(a){return function(){AR.q.premultiply(vrQ(new T.Vector3(0,1,0),a))}},tilt=function(a){return function(){AR.q.premultiply(vrQ(new T.Vector3(0,0,1),a))}},sz=function(f){return function(){AR.k=Math.max(.35,Math.min(3,AR.k*f))}};
+ var p1=vrPanMk('PATIENT',function(){return AR.poseName||''},[
+  {l:'Lie on back',a:function(){vrPose('supine')}},{l:'Face down',a:function(){vrPose('prone')}},
+  {l:'Left side',half:1,a:function(){vrPose('sideL')}},{l:'Right side',half:1,a:function(){vrPose('sideR')}},
+  {l:'Stand up',a:function(){vrPose('stand')}},
+  {l:'\u27f2 Turn left',half:1,a:turn(Math.PI/6)},{l:'Turn right \u27f3',half:1,a:turn(-Math.PI/6)},
+  {l:'Tilt head up',half:1,a:tilt(Math.PI/12)},{l:'Tilt head down',half:1,a:tilt(-Math.PI/12)},
+  {l:'Larger',half:1,a:sz(1.12)},{l:'Smaller',half:1,a:sz(1/1.12)},
+  {l:'Reset patient',col:'#164e63',bd:'#22d3ee',a:function(){AR.k=1;vrPose('supine')}}],[.92,1.15,-.38]);
+ var p2=vrPanMk('SHORTCUTS',function(){return cur.item||''},[
+  {l:'\u2039 Previous topic',half:1,a:function(){step(-1)}},{l:'Next topic \u203a',half:1,a:function(){step(1)}},
+  {l:'Start quiz',col:'#164e63',bd:'#22d3ee',a:function(){qzStart()}},
+  {l:'Repeat guide',a:function(){var st=AR.stp&&AR.stp[AR.gs];if(st)vrSay(st.t())}},
+  {l:'Skip guide step',a:function(){var st=AR.stp&&AR.stp[AR.gs];if(st&&st.ev!=='quiz'&&st.ev!=='end')vrNext()}},
+  {l:'Put tools back',a:function(){vrReset()}},
+  {l:'Exit VR',col:'#3b1a2a',bd:'#f87171',a:function(){AR.sess&&AR.sess.end()}}],[-.55,1.15,-.78]);
+ AR.pp=[p1,p2];AR.pp.forEach(function(P){vrPanDraw(P)})}
+function vrPanShow(on){if(on){vrPanels();AR.pp.forEach(function(P){if(!P.m.parent)R.sc.add(P.m);P.m.visible=true;P.dirty=1})}else if(AR.pp)AR.pp.forEach(function(P){if(P.m.parent)P.m.parent.remove(P.m)})}
+// guide speech bubble and steps
+function vrBub(){if(AR.bub&&!AR.bub.parent)R.sc.add(AR.bub);if(!AR.bub){var c=document.createElement('canvas');c.width=768;c.height=256;AR.bc=c;AR.bt=new T.CanvasTexture(c);AR.bub=new T.Mesh(new T.PlaneGeometry(.9,.3),new T.MeshBasicMaterial({map:AR.bt,transparent:true,depthTest:false}));AR.bub.renderOrder=98;R.sc.add(AR.bub)}
+ var g=AR.bc.getContext('2d');g.clearRect(0,0,768,256);g.fillStyle='rgba(10,13,40,.93)';g.beginPath();g.moveTo(24,4);g.arcTo(764,4,764,252,24);g.arcTo(764,252,4,252,24);g.arcTo(4,252,4,4,24);g.arcTo(4,4,764,4,24);g.fill();g.lineWidth=4;g.strokeStyle='#22d3ee';g.stroke();
+ g.fillStyle='#f1f5f9';g.font='600 30px sans-serif';var ws=String(AR.say||'').split(' '),l='',y=52,n=0;for(var i=0;i<ws.length;i++){var t=l?l+' '+ws[i]:ws[i];if(g.measureText(t).width>716&&l){g.fillText(l,26,y);y+=38;l=ws[i];n++}else l=t}if(l)g.fillText(l,26,y);AR.bt.needsUpdate=true;AR.bub.visible=true}
+function vrSay(t){AR.say=t;AR.sayT=performance.now();AR.rep=0;try{vrBub()}catch(e){}try{var ss=window.speechSynthesis;if(ss&&window.SpeechSynthesisUtterance){ss.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;ss.speak(u)}}catch(e){}}
+function vrSteps(){return [
+ {t:function(){return "Welcome to the operating room. I am your anatomy guide. The patient on the table shows today's topic: "+(cur.item||'the first topic')+". Take a look around."},ev:'time',n:9000},
+ {t:function(){return "First, practise moving. Push the left thumbstick to walk around the table."},ev:'walk'},
+ {t:function(){return "Good. Now pick up an instrument from the cart behind me. Point at a tool and hold the trigger."},ev:'grab'},
+ {t:function(){return "Release the trigger to put the tool down. Try placing it on the table or the cart."},ev:'release'},
+ {t:function(){return "Use the right thumbstick to turn and resize the patient, or squeeze both grips to move it. Name the structures you can see."},ev:'time',n:12000},
+ {t:function(){return "When you are ready, press Start quiz on the panel. I will react to your answers."},ev:'quiz'},
+ {t:function(){return "Good luck. Choose your answers on the panel."},ev:'end'}]}
+function vrNext(){AR.gs++;var st=AR.stp[AR.gs];if(st)vrSay(st.t())}
+function vrEv(n){if(!AR.on||!AR.vr||AR.mode!=='room'||!AR.stp)return;var st=AR.stp[AR.gs];if(st&&st.ev===n)vrNext()}
+function vrGuideHit(o,d){if(!AR.guide||!AR.guide.visible||!AR.orOn)return false;var c=new T.Vector3();AR.guide.getWorldPosition(c);c.y+=.9;var v=c.clone().sub(o),t=v.dot(d);if(t<.1||t>6)return false;if(v.sub(d.clone().multiplyScalar(t)).length()>.45)return false;
+ var st=AR.stp&&AR.stp[AR.gs];if(st&&st.ev!=='quiz'&&st.ev!=='end')vrNext();else if(st)vrSay(st.t());return true}
+function vrTick(){vrPhys();var now=performance.now();
+ if(AR.items0&&AR.room&&AR.room.parent)vrEcgTick();
+ if(AR.mixer)AR.mixer.update(vrDT);
+ var cp=new T.Vector3(),cd=new T.Vector3();cam.getWorldPosition(cp);cam.getWorldDirection(cd);
+ if(AR.pan)AR.pan.position.set(.4+AR.off.x,1.15,-.8+AR.off.z);if(AR.pp)AR.pp.forEach(function(P){P.m.position.set(P.pos[0]+AR.off.x,P.pos[1],P.pos[2]+AR.off.z)});if(AR.orOn&&AR.pose&&AR.P&&R.mg&&vrNorm()){R.mg.updateMatrixWorld(true);var bb=new T.Box3().setFromObject(R.mg),dy=(AR.stand?0:.965)-bb.min.y;if(Math.abs(dy)>.002){AR.P.y+=dy;R.mg.position.y+=dy;R.mg.updateMatrixWorld(true)}}
+ if(AR.guide&&AR.guide.visible){var g=new T.Vector3();AR.guide.getWorldPosition(g);AR.guide.rotation.y=Math.atan2(cp.x-g.x,cp.z-g.z)}
+ if(AR.bub&&AR.bub.visible){if(AR.mode==='titan'){AR.bub.position.set(cp.x+cd.x*1.3,cp.y-.38,cp.z+cd.z*1.3)}else if(AR.guide){var q=new T.Vector3();AR.guide.getWorldPosition(q);AR.bub.position.set(q.x,2.12,q.z)}AR.bub.lookAt(cp)}
+ if(AR.mode==='room'&&AR.stp){var st=AR.stp[AR.gs];if(st&&st.ev==='time'&&now-AR.sayT>st.n)vrNext();else if(st&&st.ev!=='time'&&st.ev!=='end'&&now-AR.sayT>40000&&AR.rep<2){var rp=AR.rep;vrSay(st.t());AR.rep=rp+1}
+  var s2=AR.st;if(s2&&s2.q&&s2.o){var fl=s2.o.map(function(o){return o[1]}).join('');if(fl!==AR.qf){if(/1/.test(fl)&&!/1/.test(AR.qf||''))vrSay(['Correct! Well done.','Exactly right.','Yes, that is correct.'][Math.floor(Math.random()*3)]);else if(/2/.test(fl)&&!/2/.test(AR.qf||''))vrSay('Not quite. Read the explanation on the panel.');AR.qf=fl}}}
+ if(AR.mode==='titan'&&AR.tt){var tp=AR.tt.position,dx=tp.x-(AR.off.x),dz=tp.z-AR.off.z,dd=Math.sqrt(dx*dx+dz*dz);
+  if(!AR.tf1&&AR.walked>25){AR.tf1=1;vrSay('Keep going. She is still far away.')}
+  if(!AR.tf2&&dd<14){AR.tf2=1;vrSay('Now stand by her foot. Her foot is taller than me. She is about eight times my height.')}}}
+function vrLights(par,list){list.forEach(function(l){var o=l[0]==='a'?new T.AmbientLight(l[1],l[2]):new T.PointLight(l[1],l[2],l[3]);if(l[4])o.position.set(l[4][0],l[4][1],l[4][2]);par.add(o)})}
+function vrRoomBuild(a,b,c){var OR=new T.Group();OR.position.set(-VSP[0],0,-VSP[1]);
+ a.scene.traverse(function(o){if(o.isMesh&&o.material){var ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(function(m){m.side=T.DoubleSide;if(m.metalness>.6)m.metalness=.6})}});OR.add(a.scene);
+ vrLights(OR,[['a',0xffffff,.12],['p',0xfff3dc,.55,7,[1.25,2.3,.15]],['p',0xdfeaff,.3,6,[-2,2.4,0]],['p',0xdfeaff,.3,6,[2.6,2.4,1]]]);
+ AR.items=[];
+ if(b){var cx=1.96,cz=-1.45,cy=1.12+.004;b.scene.children.slice().forEach(function(n){var cc=n.position.clone();n.position.set(0,0,0);n.rotation.x=-Math.PI/2;var q=new T.Group();q.userData={item:1,h:.004,par:OR,home:[cx+(cc.x+.03),cy,cz-(cc.y+.05)*1.0,0]};q.add(n);q.position.set(q.userData.home[0],q.userData.home[1],q.userData.home[2]);OR.add(q);AR.items.push(q)})}
+ AR.or=OR;return OR}
+function vrRoomSwap(a,b,c){if(!AR.on||AR.mode!=='room')return;vrReset();if(AR.room&&AR.room.parent)AR.room.parent.remove(AR.room);
+ if(!AR.orBuilt){vrRoomBuild(a,b,c);AR.orBuilt=1}
+ AR.items=AR.or.children.filter(function(o){return o.userData&&o.userData.item});R.sc.add(AR.or);AR.orOn=true;R.sc.background=new T.Color(0x9fb2c2);
+ AR.k=1;AR.sc0=0;vrPanShow(true);vrPose('supine');
+ if(c){AR.guide=c.scene;AR.or.add(AR.guide);AR.guide.position.set(1.25,0,-.85);AR.guide.visible=true}vrReset();AR.stp=vrSteps();AR.gs=0;vrSay(AR.stp[0].t())}
+function vrTitanSwap(a,c){if(!AR.on||AR.mode!=='titan')return;
+ if(!AR.tg){var G=new T.Group(),cv=document.createElement('canvas');cv.width=cv.height=512;var g=cv.getContext('2d');g.fillStyle='#7d8a74';g.fillRect(0,0,512,512);g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1.5;for(var i=0;i<=10;i++){var p=i*51.2;g.beginPath();g.moveTo(p,0);g.lineTo(p,512);g.stroke();g.beginPath();g.moveTo(0,p);g.lineTo(512,p);g.stroke()}g.strokeStyle='rgba(0,0,0,.65)';g.lineWidth=5;g.strokeRect(0,0,512,512);
+  var tx=new T.CanvasTexture(cv);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(300,300);tx.anisotropy=8;var gm=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.MeshBasicMaterial({map:tx}));gm.rotation.x=-Math.PI/2;G.add(gm);
+  var sun=new T.DirectionalLight(0xfff2dd,1.1);sun.position.set(50,80,30);G.add(sun);G.add(new T.AmbientLight(0xffffff,.55));
+  var tt=a.scene;tt.scale.setScalar(14/3.31);tt.position.set(0,0,-34);tt.traverse(function(o){if(o.isMesh)o.frustumCulled=false});G.add(tt);AR.tt=tt;
+  if(a.animations&&a.animations[0]){AR.mixer=new T.AnimationMixer(tt);AR.mixer.clipAction(a.animations[0]).play()}
+  var rc=document.createElement('canvas');rc.width=128;rc.height=2560;var r=rc.getContext('2d');r.fillStyle='rgba(240,245,250,.85)';r.fillRect(0,0,128,2560);r.strokeStyle='#111';r.fillStyle='#111';r.font='700 40px sans-serif';for(var m=0;m<=16;m++){var yy=2560-m*160-2;r.lineWidth=m%2?3:6;r.beginPath();r.moveTo(0,yy);r.lineTo(m%2?50:90,yy);r.stroke();if(m%2===0&&m>0)r.fillText(m+' m',m>=10?4:10,yy-10)}
+  var rl=new T.Mesh(new T.PlaneGeometry(.8,16),new T.MeshBasicMaterial({map:new T.CanvasTexture(rc),transparent:true,side:T.DoubleSide}));rl.position.set(9,8,-33);G.add(rl);
+  AR.tg=G}
+ R.sc.add(AR.tg);if(c){AR.guide=c.scene;AR.tg.add(AR.guide);AR.guide.position.set(4.5,0,-31);AR.guide.visible=true}AR.tt.visible=true;R.sc.background=new T.Color(0xb9cde0);R.sc.fog=new T.Fog(0xb9cde0,200,2200);cam.far=3500;cam.updateProjectionMatrix();
+ vrSay('This is the Female Titan at her true height of fourteen metres. I am standing next to her foot for scale. Push the left thumbstick to walk. Press the stick in to sprint.')}
+function vrLoad(){var ti=AR.mode==='titan';
+ if(ti)vrGet('titan',function(a){if(!a){vrSay('Could not load the Titan model.');return}vrGet('guide',function(c){vrTitanSwap(a,c)})});
+ else vrGet('room',function(a){if(!a)return;vrGet('tools',function(b){vrGet('guide',function(c){vrRoomSwap(a,b,c)})})})}
+function vrOn(){AR.off=new T.Vector3();AR.walked=0;AR.gs=0;AR.stp=null;AR.qf='';AR.tf1=AR.tf2=0;AR.orOn=false;vrReset();
+ if(AR.mode==='titan'){R.mg.visible=false;AR.P=new T.Vector3(0,-50,0);R.sc.background=new T.Color(0xb9cde0);AR.say='Loading the Titan... please wait';vrBub();vrLoad();return}
+ var r=vrBuild();R.sc.add(r);R.sc.background=new T.Color(0x0b1220);AR.P=new T.Vector3(0,1.5,-1.3);AR.k=.7;AR.items=AR.items0;vrLoad()}
+function vrOff(){vrReset();try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(e){}
+ vrPanShow(false);AR.stand=false;[AR.room,AR.or,AR.tg,AR.bub].forEach(function(o){if(o&&o.parent)o.parent.remove(o)});
+ if(AR.guide)AR.guide.visible=false;AR.orOn=false;AR.items=AR.items0||AR.items;AR.mixer=null;
+ if(R&&R.sc){R.sc.background=null;R.sc.fog=null}if(R&&R.mg)R.mg.visible=true;if(cam&&cam.far!==12){cam.far=12;cam.updateProjectionMatrix()}}
 function arBegin(s){arBuild();AR.sess=s;AR.on=true;AR.k=1;AR.rot=0;AR.P=new T.Vector3(-.28,1.3,-1.0);AR.q=new T.Quaternion();AR.sq=[false,false];AR.b1=AR.b2=null;AR.sig='';AR.clk=new T.Clock();AR.pan.visible=true;if(AR.vr)vrOn();else vrOff();
  rd.xr.enabled=true;try{rd.xr.setReferenceSpaceType('local-floor')}catch(e){}
- s.addEventListener('end',arEnd);$(AR.vr?'atvr':'atar').textContent=AR.vr?'✖ Exit VR':'✖ Exit AR';
- return rd.xr.setSession(s).then(function(){rd.setAnimationLoop(arFrame)})}
-function arEnd(){AR.on=false;rd.setAnimationLoop(null);rd.xr.enabled=false;R.mg.scale.setScalar(1);R.mg.position.set(0,0,0);R.mg.quaternion.identity();if(AR.pan)AR.pan.visible=false;vrOff();$('atar').textContent='🥽 Enter AR';$('atvr').textContent='🏥 Enter VR';
+ s.addEventListener('end',arEnd);$(AR.vr?(AR.mode==='titan'?'attitan':'atvr'):'atar').textContent=AR.vr?'✖ Exit VR':'✖ Exit AR';
+ return rd.xr.setSession(s).then(function(){try{AR.base=rd.xr.getReferenceSpace()}catch(e){}rd.setAnimationLoop(arFrame)})}
+function arEnd(){AR.on=false;rd.setAnimationLoop(null);rd.xr.enabled=false;R.mg.scale.setScalar(1);R.mg.position.set(0,0,0);R.mg.quaternion.identity();if(AR.pan)AR.pan.visible=false;vrOff();$('atar').textContent='🥽 Enter AR';$('atvr').textContent='🏥 Enter VR';$('attitan').textContent='🗻 Titan scale (VR)';
  rd.setPixelRatio(Math.min(window.devicePixelRatio||1,2));rd.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()}
 function arHit(c){rmt.identity().extractRotation(c.matrixWorld);rcs.ray.origin.setFromMatrixPosition(c.matrixWorld);rcs.ray.direction.set(0,0,-1).applyMatrix4(rmt);
- var h=rcs.intersectObject(AR.pan)[0];c.userData.ln.scale.z=h?h.distance/1.5:1;if(!h)return -1;
+ var h=rcs.intersectObject(AR.pan)[0],bd=h?h.distance:1e9,hp=null;
+ if(AR.vr&&AR.pp)AR.pp.forEach(function(P,pi){if(!P.m.parent||!P.m.visible)return;var h2=rcs.intersectObject(P.m)[0];if(h2&&h2.distance<bd){var x=h2.uv.x*512,y=(1-h2.uv.y)*720;hp={p:pi,i:-1};for(var j=0;j<P.regs.length;j++){var r=P.regs[j];if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h){hp.i=j;break}}bd=h2.distance;h=null}});
+ c.userData.hp=hp;c.userData.ln.scale.z=bd<1e9?bd/1.5:1;if(!h)return -1;
  var x=h.uv.x*1024,y=(1-h.uv.y)*720;for(var i=0;i<AR.regs.length;i++){var r=AR.regs[i];if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h)return i}return -1}
-function arSelect(e){var i=arHit(e.target);if(i>=0&&AR.regs[i].a)AR.regs[i].a()}
+function arSelect(e){var i=arHit(e.target);if(i>=0){if(AR.regs[i].a)AR.regs[i].a();return}var u=e.target.userData.hp;if(u){if(u.i>=0){var b=AR.pp[u.p].regs[u.i];if(b&&b.a)b.a()}return}if(AR.vr)vrGrab(e.target)}
 function arState(){var st={q:QZ.on};
  if(QZ.on){var hd=$('atq').querySelectorAll('.z3qh span');st.t=hd[0]?hd[0].textContent:'';st.sc=hd[1]?hd[1].textContent:'';
   st.o=[].map.call($('atq').querySelectorAll('.z3qo:not(#atqn)'),function(b){return [b.textContent,b.classList.contains('ok')?1:b.classList.contains('no')?2:0]});
@@ -3304,7 +3434,7 @@ function arLayout(st,hv,draw){var g=AR.c2,R2=[];AR.regs=R2;
   var go=function(d){return function(){step(d)}};
   btn(32,250,470,110,'\u2039  Previous topic',go(-1),'',null,34);btn(522,250,470,110,'Next topic  \u203a',go(1),'',null,34);
   btn(32,390,960,120,'Start quiz',function(){qzStart()},'#164e63','#22d3ee',44);
-  if(draw){g.fillStyle='#94a3b8';g.font='500 25px sans-serif';wrap('Trigger: press buttons. Grip (side) button: grab the model and move it; hold both grips to resize and turn it. Thumbstick: rotate / resize.',32,556,960,34,3)}
+  if(draw){g.fillStyle='#94a3b8';g.font='500 25px sans-serif';wrap('Trigger: press buttons; in VR hold it to pick up instruments. Grip (side) button: grab the model and move it; hold both grips to resize and turn it. Thumbstick: rotate / resize.',32,556,960,34,3)}
   btn(32,628,960,72,'Exit AR',ex,'#3b1a2a','#f87171',30)}
  if(draw)AR.tex.needsUpdate=true}
 function arBase(){AR.b1=AR.b2=null;var h=[];AR.sq.forEach(function(v,i){if(v)h.push(i)});if(!AR.ctl.length)return;
@@ -3316,13 +3446,14 @@ function arGrab(){if(AR.b1){var cm=AR.ctl[AR.b1.i].matrixWorld,cq=new T.Quaterni
  else if(AR.b2){var a=new T.Vector3().setFromMatrixPosition(AR.ctl[0].matrixWorld),b=new T.Vector3().setFromMatrixPosition(AR.ctl[1].matrixWorld),v=b.clone().sub(a),mid=a.clone().add(b).multiplyScalar(.5);
   AR.k=Math.max(.35,Math.min(3,AR.b2.k*v.length()/AR.b2.d));AR.P.copy(AR.b2.P).add(mid.sub(AR.b2.mid));AR.q.copy(new T.Quaternion().setFromAxisAngle(YA,Math.atan2(v.x,v.z)-AR.b2.ang)).multiply(AR.b2.q)}}
 function arFrame(){var dt=Math.min(.1,AR.clk.getDelta()),ins=AR.sess.inputSources;
- for(var i=0;i<ins.length;i++){var gp=ins[i].gamepad;if(gp&&gp.axes&&gp.axes.length>=4){var ax=gp.axes[2],ay=gp.axes[3];if(Math.abs(ax)>.15)AR.q.premultiply(new T.Quaternion().setFromAxisAngle(YA,ax*dt*1.6));if(Math.abs(ay)>.15)AR.k=Math.max(.35,Math.min(3,AR.k*(1-ay*dt*.9)))}}
- R.sc.updateMatrixWorld(true);arGrab();var sc=1.16/dist*AR.k,o=tgt.clone().multiplyScalar(sc).applyQuaternion(AR.q);R.mg.scale.setScalar(sc);R.mg.quaternion.copy(AR.q);R.mg.position.copy(AR.P).sub(o);
- R.sc.updateMatrixWorld(true);var st=arState(),hv=-1;AR.regs.length||arLayout(st,-1,false);AR.ctl.forEach(function(c){var h=arHit(c);if(h>=0)hv=h});
- var sg=JSON.stringify(st)+'|'+hv;if(sg!==AR.sig){AR.sig=sg;arLayout(st,hv,true)}
+ for(var i=0;i<ins.length;i++){var gp=ins[i].gamepad;if(AR.ctl[i])AR.ctl[i].userData.gp=gp;if(gp&&gp.axes&&gp.axes.length>=4){var ax=gp.axes[2],ay=gp.axes[3];if(AR.vr&&ins[i].handedness==='left'){vrWalk(ax,ay,gp.buttons&&gp.buttons[3]&&gp.buttons[3].pressed,dt)}else if(!(AR.vr&&AR.mode==='titan')){if(Math.abs(ax)>.15)AR.q.premultiply(new T.Quaternion().setFromAxisAngle(YA,ax*dt*1.6));if(Math.abs(ay)>.15)AR.k=Math.max(.35,Math.min(3,AR.k*(1-ay*dt*.9)))}}}
+ R.sc.updateMatrixWorld(true);arGrab();var vs=AR.vr&&AR.mode==='room'&&vrNorm(),sc=(vs?AR.sc0:1.16/dist)*AR.k,o=(vs?AR.c0:tgt).clone().multiplyScalar(sc).applyQuaternion(AR.q);R.mg.scale.setScalar(sc);R.mg.quaternion.copy(AR.q);R.mg.position.copy(AR.P).sub(o);
+ R.sc.updateMatrixWorld(true);var st=AR.st=arState(),hv=-1;AR.regs.length||arLayout(st,-1,false);AR.ctl.forEach(function(c){var h=arHit(c);if(h>=0)hv=h});
+ if(AR.pp)vrPanHover();var sg=JSON.stringify(st)+'|'+hv;if(sg!==AR.sig){AR.sig=sg;arLayout(st,hv,true)}
  if(AR.vr)vrTick();rd.render(R.sc,cam)}
-window.__atlSet=function(n){setItem(n)};window.__arT={vrshot:function(){vrOn();cam.position.set(.3,1.65,1.7);cam.fov=75;cam.updateProjectionMatrix();cam.lookAt(0,1.15,-1.3);vrTick();rd.render(R.sc,cam);return $('atcv').toDataURL('image/png')},vroff:function(){vrOff()},base:arBase,grab:arGrab,build:arBuild,layout:arLayout,state:arState,AR:AR,start:qzStart};
+var _si0=setItem;setItem=function(){AR.sc0=0;return _si0.apply(this,arguments)};var _qs0=qzStart;qzStart=function(){var r=_qs0.apply(this,arguments);if(AR.vr&&AR.on)vrEv('quiz');return r};
+window.__atlSet=function(n){setItem(n)};window.__arT={venter:function(m){arBuild();AR.mode=m;AR.on=true;AR.vr=true;AR.P=new T.Vector3();AR.k=1;AR.q=new T.Quaternion();AR.clk=new T.Clock();vrOn()},vpose:function(n){vrPose(n)},g2:function(){var c=new T.Group(),it=AR.items[3],w=new T.Vector3();it.getWorldPosition(w);c.position.set(w.x-.3,w.y+.25,w.z+1.0);c.lookAt(w);c.rotateY(Math.PI);c.updateMatrixWorld(true);c.userData.ln={scale:{z:1}};vrGrab(c);var h=!!c.userData.held;var rel={target:c};if(h)arRelease(rel);return JSON.stringify({n:AR.items.length,held:h,blk:[vrBlocked(1.25,1.0),vrBlocked(1.25,0.3),vrBlocked(1.9,1.0),vrBlocked(.7,1.5)],surf:[vrSurf(.71,-2.45,1.5),vrSurf(0,-.9,1.5),vrSurf(-1.5,0,1.5)]})},vsz:function(){R.mg.updateMatrixWorld(true);var b=new T.Box3().setFromObject(R.mg),z=b.getSize(new T.Vector3());return JSON.stringify({sz:z.toArray(),min:b.min.toArray(),k:AR.k,sc:R.mg.scale.x,P:AR.P.toArray(),pos:R.mg.position.toArray(),c0:AR.c0.toArray(),h0:AR.h0,par:R.mg.parent&&R.mg.parent.type,ppos:R.mg.parent&&R.mg.parent.position.toArray()})},vinfo:function(){vrNorm();var o=[];R.mg.children.forEach(function(c){var b=new T.Box3().setFromObject(c),z=b.getSize(new T.Vector3());o.push([c.type,c.name,c.visible,z.x.toFixed(2),z.y.toFixed(2),z.z.toFixed(2),b.min.y.toFixed(2),(c.children||[]).length])});return JSON.stringify({sc0:AR.sc0,h0:AR.h0,dx:AR.dx0,dz:AR.dz0,ch:o})},vcam:function(x,y,z,lx,ly,lz,fov){var vs0=vrNorm(),sc0=(vs0?AR.sc0:1.16/dist)*AR.k,o0=(vs0?AR.c0:tgt).clone().multiplyScalar(sc0).applyQuaternion(AR.q);R.mg.scale.setScalar(sc0);R.mg.quaternion.copy(AR.q);R.mg.position.copy(AR.P).sub(o0);cam.position.set(x,y,z);cam.fov=fov||75;cam.updateProjectionMatrix();cam.lookAt(lx,ly,lz);cam.updateMatrixWorld(true);vrTick();vrTick();R.sc.updateMatrixWorld(true);rd.render(R.sc,cam);return $('atcv').toDataURL('image/jpeg',.85)},vwalk:function(dx,dz){AR.off.x+=dx;AR.off.z+=dz;return [AR.orOn,AR.items&&AR.items.length,!!AR.guide,AR.say]},vrtest:function(){arBuild();AR.mode='room';AR.on=true;AR.vr=true;vrOn();var c=new T.Group();c.position.set(-1.37,.99,-.6);R.sc.add(c);c.userData.i=0;c.userData.ln={scale:{z:1}};R.sc.updateMatrixWorld(true);var n0=AR.items.length;vrGrab(c);var held=c.userData.held&&c.userData.held.userData.home[0];c.position.set(-1.0,1.6,-.2);R.sc.updateMatrixWorld(true);var wp=new T.Vector3();c.userData.held.getWorldPosition(wp);arRelease({target:c});var it=AR.items.filter(function(q){return q.userData.fall})[0];for(var k=0;k<200;k++){vrT0=performance.now()-16;vrPhys()}var r=it.position.toArray().map(function(v){return Math.round(v*1000)/1000});vrOff();return JSON.stringify({n:n0,held:held,carry:wp.toArray().map(function(v){return Math.round(v*100)/100}),landed:r,back:AR.items[2].position.toArray()})},vrshot:function(){vrOn();cam.position.set(.3,1.65,1.7);cam.fov=75;cam.updateProjectionMatrix();cam.lookAt(0,1.15,-1.3);vrTick();rd.render(R.sc,cam);return $('atcv').toDataURL('image/png')},vroff:function(){vrOff()},base:arBase,grab:arGrab,build:arBuild,layout:arLayout,state:arState,AR:AR,start:qzStart};
 })();
 </script><script>/*lavatilt*/(function(){var cur=null,raf=0,ev=null;function ap(){raf=0;if(!ev)return;var q=ev.target.closest&&ev.target.closest("section.q");if(!q||!q.classList.contains("fl3")){if(cur){cur.style.removeProperty("--rx");cur.style.removeProperty("--ry");cur=null}return}if(cur&&cur!==q){cur.style.removeProperty("--rx");cur.style.removeProperty("--ry")}cur=q;var r=q.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;q.style.setProperty("--ry",(x*5).toFixed(2)+"deg");q.style.setProperty("--rx",(-y*3.2).toFixed(2)+"deg")}
 document.addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;ev=e;if(!raf)raf=requestAnimationFrame(ap)},{passive:true});
-document.addEventListener("pointerleave",function(){if(cur){cur.style.removeProperty("--rx");cur.style.removeProperty("--ry");cur=null}},true)})()</script><script>(function(){var L="1.8";function g(k){try{return sessionStorage.getItem(k)}catch(e){return null}}function st(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}function bn(r){if(document.getElementById("vbn"))return;var d=document.createElement("div");d.id="vbn";d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:99999;background:#4f46e5;color:#fff;padding:10px 14px;border-radius:12px;font:14px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center";d.innerHTML="<span>Yeni sürüm var (v"+r+") / New version available</span>";var b=document.createElement("button");b.textContent="Yenile / Reload";b.style.cssText="border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer";b.onclick=function(){go(r)};d.appendChild(b);document.body.appendChild(d)}function go(r){var u=location.href.split("#")[0].replace(/[?&]v=[^&#]*/,"").replace(/[?]$/,"");location.replace(u+(u.indexOf("?")<0?"?":"&")+"v="+r+location.hash)}function ck(first){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(x){return x.json()}).then(function(j){var r=String(j.v);if(r&&r!==L){if(first&&g("vtry")!==r){st("vtry",r);go(r)}else bn(r)}}).catch(function(){})}catch(e){}}ck(true);document.addEventListener("visibilitychange",function(){if(!document.hidden)ck(false)});setInterval(function(){ck(false)},300000)})()</script><!--verbadge--><div id="verb" style="position:fixed;left:8px;bottom:4px;z-index:5;font:10px/1 system-ui,sans-serif;opacity:.45;pointer-events:none;color:#888">v1.8 · 17 Ara 2026</div></body></html>
+document.addEventListener("pointerleave",function(){if(cur){cur.style.removeProperty("--rx");cur.style.removeProperty("--ry");cur=null}},true)})()</script><script>(function(){var L="2.0";function g(k){try{return sessionStorage.getItem(k)}catch(e){return null}}function st(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}function bn(r){if(document.getElementById("vbn"))return;var d=document.createElement("div");d.id="vbn";d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:99999;background:#4f46e5;color:#fff;padding:10px 14px;border-radius:12px;font:14px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center";d.innerHTML="<span>Yeni sürüm var (v"+r+") / New version available</span>";var b=document.createElement("button");b.textContent="Yenile / Reload";b.style.cssText="border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer";b.onclick=function(){go(r)};d.appendChild(b);document.body.appendChild(d)}function go(r){var u=location.href.split("#")[0].replace(/[?&]v=[^&#]*/,"").replace(/[?]$/,"");location.replace(u+(u.indexOf("?")<0?"?":"&")+"v="+r+location.hash)}function ck(first){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(x){return x.json()}).then(function(j){var r=String(j.v);if(r&&r!==L){if(first&&g("vtry")!==r){st("vtry",r);go(r)}else bn(r)}}).catch(function(){})}catch(e){}}ck(true);document.addEventListener("visibilitychange",function(){if(!document.hidden)ck(false)});setInterval(function(){ck(false)},300000)})()</script><!--verbadge--><div id="verb" style="position:fixed;left:8px;bottom:4px;z-index:5;font:10px/1 system-ui,sans-serif;opacity:.45;pointer-events:none;color:#888">v2.0 · 17 Ara 2026</div></body></html>
