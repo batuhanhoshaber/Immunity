@@ -2,4 +2,16 @@
 :root{--bg:#f6f7f9;--card:#fff;--fg:#1c2330;--mut:#6b7585;--line:#dfe3ea;--acc:#2b6cff}@media(prefers-color-scheme:dark){:root{--bg:#10141b;--card:#181e28;--fg:#e6eaf1;--mut:#97a1b3;--line:#283040;--acc:#6f9bff}}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}.w{max-width:640px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left))}
 h1{font-size:24px;margin:0 0 4px}p{color:var(--mut);margin:0 0 18px}a{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;color:inherit;text-decoration:none}a:hover{border-color:var(--acc)}a b{font-size:18px}a span{display:block;color:var(--mut);font-size:13px}
-</style></head><body><div class="w"><h1>Soru Bankası</h1><p>Question bank · yalnızca sorular, anında kontrol</p><a href="anatomy.html"><b>Anatomi</b> · Anatomy<span>3204 soru · questions</span></a><a href="microbiology.html"><b>Mikrobiyoloji</b> · Microbiology<span>2095 soru · questions</span></a><a href="immunity.html"><b>İmmünoloji</b> · Immunity<span>736 soru · questions</span></a><a href="biostatistics.html"><b>Biyoistatistik</b> · Biostatistics<span>128 soru · questions</span></a><a href="italiano.html"><b>İtalyanca</b> · Italiano<span>A1 – B1 kursu · CILS · course</span></a></div></body></html>
+button.lang{float:right;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+</style></head><body><div class="w"><button class="lang" id="lb"></button><h1 id="h"></h1><p id="p"></p><a href="anatomy.html"><b data-n="anatomy"></b><span data-c="3204"></span></a><a href="microbiology.html"><b data-n="micro"></b><span data-c="2095"></span></a><a href="immunity.html"><b data-n="imm"></b><span data-c="736"></span></a><a href="biostatistics.html"><b data-n="bio"></b><span data-c="128"></span></a><a href="italiano.html"><b data-n="ita"></b><span data-i="1"></span></a></div><script>
+var LK='gh_lang',LG;try{LG=localStorage.getItem(LK)}catch(e){}
+if(LG!=='tr'&&LG!=='en')LG=String(navigator.language||'tr').slice(0,2)==='tr'?'tr':'en';
+var N={anatomy:['Anatomi','Anatomy'],micro:['Mikrobiyoloji','Microbiology'],imm:['İmmünoloji','Immunology'],bio:['Biyoistatistik','Biostatistics'],ita:['İtalyanca','Italian']};
+function r(){var e=LG==='en';document.documentElement.lang=LG;document.title=e?'Question Bank':'Soru Bankası';
+h.textContent=e?'Question Bank':'Soru Bankası';p.textContent=e?'Questions only, instant feedback':'Yalnızca sorular, anında kontrol';
+lb.textContent=e?'EN · TR':'TR · EN';
+document.querySelectorAll('[data-n]').forEach(function(x){x.textContent=N[x.dataset.n][e?1:0]});
+document.querySelectorAll('[data-c]').forEach(function(x){x.textContent=x.dataset.c+(e?' questions':' soru')});
+document.querySelectorAll('[data-i]').forEach(function(x){x.textContent=e?'A1 – B1 course · CILS':'A1 – B1 kursu · CILS'})}
+lb.onclick=function(){LG=LG==='tr'?'en':'tr';try{localStorage.setItem(LK,LG)}catch(e){}r()};r();
+</script></body></html>
